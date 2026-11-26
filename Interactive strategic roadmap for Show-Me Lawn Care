@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Show-Me Lawn Care Strategic Roadmap</title>
+<style>
+:root{--green:#1f6b3a;--green2:#2f8f50;--lime:#9bc53d;--ink:#17211a;--muted:#607064;--bg:#f4f7f3;--card:#fff;--line:#dce7dc;--amber:#b76700;--red:#a72d2d;--blue:#245aa5}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#113b24,#267747);color:#fff;padding:28px 5vw 22px;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #0003}h1{margin:0;font-size:clamp(24px,4vw,42px)}header p{margin:6px 0 0;color:#dcefe2}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.toolbar input,.toolbar select,.toolbar button{border:1px solid #ffffff55;border-radius:8px;padding:9px 11px;background:#ffffff14;color:#fff}.toolbar input{min-width:220px}.toolbar select option{color:#111}.toolbar button{cursor:pointer;font-weight:650}.toolbar button:hover{background:#ffffff26}.syncbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.syncbar input{min-width:320px}.sync-status{font-size:12px;color:#dcefe2}.sync-status.error{color:#ffd0d0}.sync-status.ok{color:#d8ffd9}
+main{max-width:1450px;margin:auto;padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 3px 12px #16371f0b}.metric{font-size:28px;font-weight:800;color:var(--green)}.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.progress{height:9px;background:#e6eee6;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--green2),var(--lime))}.section-title{margin:26px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}.section-title h2{margin:0}.frameworks{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}.fw{border-left:6px solid var(--green2)}.fw h3{margin:0 0 6px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip,.badge{display:inline-block;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;background:#e8f3ea;color:#1c6034}.badge.progressing{background:#fff0d6;color:#825000}.badge.required{background:#e8eefb;color:#294f92}.badge.recommended{background:#f3eafd;color:#6b3496}.badge.private{background:#eee;color:#555}.badge.public{background:#e6f4f1;color:#17675b}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}summary{cursor:pointer;padding:15px 16px;font-weight:750;display:flex;align-items:center;justify-content:space-between;gap:10px}summary:hover{background:#f7faf6}.phase-body{padding:0 16px 16px;border-top:1px solid var(--line)}.subphase{margin-top:12px;padding:12px;border:1px solid #e4ece4;border-radius:10px;background:#fbfdfb}.subphase h4{margin:0 0 8px}.task{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:9px 3px;border-top:1px dashed #dfe8df}.task:first-of-type{border-top:0}.task input{margin-top:4px;width:17px;height:17px;accent-color:var(--green)}.task-title{font-weight:650}.task-meta{font-size:12px;color:var(--muted)}.task-badges{text-align:right;white-space:nowrap}.hidden{display:none!important}.gate-list{display:flex;flex-wrap:wrap;gap:8px}.gate{padding:8px 10px;background:#fff7e6;border:1px solid #f1d8a5;border-radius:8px;color:#754800}.notice{border-left:5px solid var(--amber);background:#fff8e9;padding:12px;border-radius:8px}.footer{color:var(--muted);text-align:center;padding:25px}@media print{header{position:static;background:#fff;color:#000;box-shadow:none}.toolbar{display:none}.card,details{box-shadow:none;break-inside:avoid}body{background:#fff}details:not([open]) .phase-body{display:block}details summary{display:block}}
+</style></head>
+<body><header><h1>Show-Me Lawn Care</h1><p>Canonical Strategic Roadmap · Framework → Phase → Sub-Phase → Milestone → Task</p><div class="toolbar"><input id="search" placeholder="Search roadmap…"><select id="status"><option value="">All statuses</option><option>In Progress</option><option>Planned</option><option>Not Started</option><option>Complete and Verified</option></select><select id="classify"><option value="">All classifications</option><option>Required</option><option>Recommended</option></select><select id="visibility"><option value="">Public + Private</option><option>Public</option><option>Private</option></select><button onclick="expandAll(true)">Expand all</button><button onclick="expandAll(false)">Collapse</button><button onclick="window.print()">Print</button><button onclick="exportData()">Export JSON</button><button onclick="resetChecks()">Reset local checks</button></div>
+<div class="syncbar">
+  <input id="syncUrl" type="url" placeholder="Roadmap JSON sync URL">
+  <select id="syncInterval"><option value="0">Manual sync</option><option value="60">Every minute</option><option value="300">Every 5 minutes</option><option value="900">Every 15 minutes</option><option value="3600">Hourly</option></select>
+  <button onclick="syncNow(true)">Sync now</button>
+  <button onclick="chooseLocalJson()">Load local JSON</button>
+  <input id="localJsonPicker" type="file" accept="application/json,.json" hidden>
+  <span id="syncStatus" class="sync-status">Embedded roadmap loaded</span>
+</div></header>
+<main><section class="grid" id="metrics"></section><div class="section-title"><h2>Frameworks</h2><span class="label">8 governed workstreams</span></div><section class="frameworks" id="frameworks"></section><div class="section-title"><h2>Safety Gates</h2><span class="label">Progression is verification-gated</span></div><section class="gate-list" id="gates"></section><div class="section-title"><h2>Roadmap</h2><span class="label" id="resultCount"></span></div><div class="notice">Checklist changes are stored only in this browser. They do not update Google Apps Script, Sheets, or the canonical project roadmap.</div><section id="roadmap"></section><div class="footer">Owner-private planning dashboard · Generated from the approved canonical roadmap data</div></main>
+<script>
+let DATA={"project":{"name":"Show-Me Lawn Care","status":"Planning & Identity Lock","completion":0,"maturity":"Level 0 - Pre-Implementation","currentPhase":0,"nextPhase":1},"frameworks":[{"id":"FW-A","name":"Platform Foundation","purpose":"Core runtime, security, configuration, adapters, bootstrap, and health checks","phases":[0,1],"status":"Not Started","completion":0},{"id":"FW-B","name":"Recovery, Verification, and Governance","purpose":"Snapshots, rollback, verification, audits, and package verification","phases":[0,2,3,11],"status":"Not Started","completion":0},{"id":"FW-C","name":"AI Context and Development Infrastructure","purpose":"Provider-neutral AI, hydration, intelligence, drift, and AI Operations","phases":[4,5,6],"status":"Not Started","completion":0},{"id":"FW-D","name":"Controlled Autonomy and Human Governance","purpose":"Autonomy policy, approvals, orchestration, agents, and circuit breakers","phases":[5],"status":"Not Started","completion":0},{"id":"FW-E","name":"Business Customization Suite","purpose":"Business identity, dashboard, branding, terminology, documents, and immutable snapshots","phases":[1,3,6],"status":"Not Started","completion":0},{"id":"FW-F","name":"Application Shell and Workspaces","purpose":"Accessible shell and owner, employee, customer, settings, and AI workspaces","phases":[6,9,10],"status":"Not Started","completion":0},{"id":"FW-G","name":"Lawn-Care Domain Operations","purpose":"CRM, estimating, operations, billing, workforce, weather, and customer services","phases":[7,8,9,10],"status":"Not Started","completion":0},{"id":"FW-H","name":"Packaging, Documentation, and Deployment","purpose":"Manifests, install packages, verification, guides, and independent operation","phases":[0,3,11],"status":"Not Started","completion":0}],"phases":[{"id":0,"title":"Foundation Baseline and Identity Lock","frameworks":"A,B,H","status":"In Progress","classification":"Required","purpose":"Confirm identity, baseline, roadmap approval, and verification evidence rules."},{"id":1,"title":"Foundation Core and Composition Root","frameworks":"A,E","status":"Not Started","classification":"Required","purpose":"Build core utilities, configuration, adapters, bootstrap, health checks, and customization schemas."},{"id":2,"title":"Recovery and Snapshot Infrastructure","frameworks":"B","status":"Not Started","classification":"Required","purpose":"Implement snapshots, integrity hashing, locked rollback, recovery modes, and retention."},{"id":3,"title":"Governance, Verification, Customization Services, and Packaging Contracts","frameworks":"B,E,H","status":"Not Started","classification":"Required","purpose":"Add verification registry, audits, customization services, terminology, numbering, and package contracts."},{"id":4,"title":"Provider-Neutral AI Context and Architecture Intelligence","frameworks":"C","status":"Not Started","classification":"Required","purpose":"Build AI provider contracts, context hydration, architecture indexes, drift detection, and zero-API exports."},{"id":5,"title":"Controlled Autonomy, Planning, and Human Oversight","frameworks":"C,D","status":"Not Started","classification":"Required","purpose":"Implement policy, approvals, orchestration, agents, guarded resolution, and circuit breakers."},{"id":6,"title":"Application Shell, System Settings, and AI Operations","frameworks":"C,E,F","status":"Not Started","classification":"Required","purpose":"Build the accessible shell, owner workspace, settings, customization UI, and AI Operations."},{"id":7,"title":"Wave 1: CRM and Estimating","frameworks":"G","status":"Not Started","classification":"Required","purpose":"Implement draft intake, CRM, properties, catalog, pricing, estimates, and approvals."},{"id":8,"title":"Wave 2: Core Operations and Billing","frameworks":"G","status":"Not Started","classification":"Required","purpose":"Implement service plans, jobs, scheduling, crews, employees, invoices, payments, and receipts."},{"id":9,"title":"Wave 3: Field Operations and Workforce","frameworks":"F,G","status":"Not Started","classification":"Recommended","purpose":"Implement routing, employee workspace, timekeeping, equipment, chemicals, quality, communications, and analytics."},{"id":10,"title":"Wave 4: Weather Intelligence and Customer Workspace","frameworks":"F,G","status":"Not Started","classification":"Recommended","purpose":"Implement advisory weather intelligence and a strictly isolated customer workspace."},{"id":11,"title":"Installation Package, Independent Operation, and Production Hardening","frameworks":"B,H","status":"Not Started","classification":"Required","purpose":"Prove reproducible packaging, clean installation, independent operation, hardening, and complete documentation."}],"subphases":[{"id":"SP-0.1","phase":0,"title":"Identity & Baseline Lock","milestone":"M-0.1"},{"id":"SP-1.1","phase":1,"title":"Core Runtime & Security Primitives","milestone":"M-1.1"},{"id":"SP-1.2","phase":1,"title":"Config, Customization Contracts & Data Adapters","milestone":"M-1.2"},{"id":"SP-1.3","phase":1,"title":"Composition Root, Health Check & Baseline Suite","milestone":"M-1.3"},{"id":"SP-2.1","phase":2,"title":"Snapshot Engine & Integrity Verification","milestone":"M-2.1"},{"id":"SP-2.2","phase":2,"title":"Locked Rollback & Recovery Modes","milestone":"M-2.2"},{"id":"SP-3.1","phase":3,"title":"Verification Registry & Governance Audits","milestone":"M-3.1"},{"id":"SP-3.2","phase":3,"title":"Customization, Terminology & Atomic Numbering","milestone":"M-3.2"},{"id":"SP-4.1","phase":4,"title":"Provider-Neutral AI Contract & Hydration","milestone":"M-4.1"},{"id":"SP-4.2","phase":4,"title":"Architecture Intelligence & Drift Detection","milestone":"M-4.2"},{"id":"SP-5.1","phase":5,"title":"Autonomy Policy, Approval Queue & Change Plans","milestone":"M-5.1"},{"id":"SP-5.2","phase":5,"title":"Orchestration, Agent Registry & Circuit Breakers","milestone":"M-5.2"},{"id":"SP-6.1","phase":6,"title":"Application Shell, Owner Workspace & System Settings","milestone":"M-6.1"},{"id":"SP-6.2","phase":6,"title":"Business Customization UI, Previews & AI Ops Workspace","milestone":"M-6.2"},{"id":"SP-7.1","phase":7,"title":"CRM Intake, Customers, Properties & Catalog","milestone":"M-7.1"},{"id":"SP-7.2","phase":7,"title":"Pricing Rules, Estimates & Approvals","milestone":"M-7.2"},{"id":"SP-8.1","phase":8,"title":"Recurring Plans, Jobs, Scheduling & Crews","milestone":"M-8.1"},{"id":"SP-8.2","phase":8,"title":"Invoicing, Payments & Receipts","milestone":"M-8.2"},{"id":"SP-9.1","phase":9,"title":"Routing, Employee Workspace, Timeclock & Payroll Prep","milestone":"M-9.1"},{"id":"SP-9.2","phase":9,"title":"Equipment, Chemicals, Quality, Comms & Analytics","milestone":"M-9.2"},{"id":"SP-10.1","phase":10,"title":"Weather Intelligence Recommendations","milestone":"M-10.1"},{"id":"SP-10.2","phase":10,"title":"Customer Workspace","milestone":"M-10.2"},{"id":"SP-11.1","phase":11,"title":"Packaging, Wizards & Post-Install Verification","milestone":"M-11.1"},{"id":"SP-11.2","phase":11,"title":"Hardening, Documentation & Final DoD","milestone":"M-11.2"}],"tasks":[{"id":"T-0.1.1","title":"Confirm Show-Me Lawn Care identity and retire legacy naming","frameworks":"A,B,H","phase":0,"subphase":"SP-0.1","milestone":"M-0.1","status":"In Progress","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-0.1.2","title":"Record baseline project and manifest state","frameworks":"A,B,H","phase":0,"subphase":"SP-0.1","milestone":"M-0.1","status":"In Progress","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-0.1.3","title":"Approve canonical roadmap and unresolved decisions","frameworks":"A,B,H","phase":0,"subphase":"SP-0.1","milestone":"M-0.1","status":"Planned","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.1.1","title":"Implement root namespace and result envelopes","frameworks":"A,E","phase":1,"subphase":"SP-1.1","milestone":"M-1.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.1.2","title":"Implement validation, encoding, formula protection, and redaction","frameworks":"A,E","phase":1,"subphase":"SP-1.1","milestone":"M-1.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.1.3","title":"Implement correlation logging, locking, and hashing","frameworks":"A,E","phase":1,"subphase":"SP-1.1","milestone":"M-1.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.1.4","title":"Implement cache and retry controls","frameworks":"A,E","phase":1,"subphase":"SP-1.1","milestone":"M-1.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.2.1","title":"Implement identity, flags, limits, and protected targets","frameworks":"A,E","phase":1,"subphase":"SP-1.2","milestone":"M-1.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.2.2","title":"Define Business Customization schemas and safe defaults","frameworks":"A,E","phase":1,"subphase":"SP-1.2","milestone":"M-1.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.2.3","title":"Implement data contracts and lock-safe adapters","frameworks":"A,E","phase":1,"subphase":"SP-1.2","milestone":"M-1.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.2.4","title":"Rename host and remove default stub","frameworks":"A,E","phase":1,"subphase":"SP-1.2","milestone":"M-1.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.3.1","title":"Implement explicit initialization registry and bootstrap","frameworks":"A,E","phase":1,"subphase":"SP-1.3","milestone":"M-1.3","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.3.2","title":"Implement runHealthCheck entry point","frameworks":"A,E","phase":1,"subphase":"SP-1.3","milestone":"M-1.3","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-1.3.3","title":"Implement and execute baseline verification","frameworks":"A,E","phase":1,"subphase":"SP-1.3","milestone":"M-1.3","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-2.1.1","title":"Implement snapshot schema, persistence, and retention","frameworks":"B","phase":2,"subphase":"SP-2.1","milestone":"M-2.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-2.1.2","title":"Implement integrity hashing and tamper rejection","frameworks":"B","phase":2,"subphase":"SP-2.1","milestone":"M-2.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-2.2.1","title":"Implement lock-protected mutation and rollback","frameworks":"B","phase":2,"subphase":"SP-2.2","milestone":"M-2.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-2.2.2","title":"Implement Recovery Mode and pass round-trip tests","frameworks":"B","phase":2,"subphase":"SP-2.2","milestone":"M-2.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-3.1.1","title":"Implement verification registry and stale invalidation","frameworks":"B,E,H","phase":3,"subphase":"SP-3.1","milestone":"M-3.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-3.1.2","title":"Implement ownership, dependency, duplicate, and protected-target audits","frameworks":"B,E,H","phase":3,"subphase":"SP-3.1","milestone":"M-3.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-3.1.3","title":"Define package contracts and manifest schema","frameworks":"B,E,H","phase":3,"subphase":"SP-3.1","milestone":"M-3.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-3.2.1","title":"Implement Customization service and WCAG enforcement","frameworks":"B,E,H","phase":3,"subphase":"SP-3.2","milestone":"M-3.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-3.2.2","title":"Implement Terminology service and hardcoded-label detection","frameworks":"B,E,H","phase":3,"subphase":"SP-3.2","milestone":"M-3.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-3.2.3","title":"Implement immutable document snapshots and atomic numbering","frameworks":"B,E,H","phase":3,"subphase":"SP-3.2","milestone":"M-3.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-4.1.1","title":"Implement provider-neutral AIProvider and manual fallback","frameworks":"C","phase":4,"subphase":"SP-4.1","milestone":"M-4.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-4.1.2","title":"Implement AI registry and file manifests","frameworks":"C","phase":4,"subphase":"SP-4.1","milestone":"M-4.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-4.1.3","title":"Implement context builder, hydration, and Zero-API export","frameworks":"C","phase":4,"subphase":"SP-4.1","milestone":"M-4.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-4.2.1","title":"Implement file, symbol, RPC, schema, and dependency indexes","frameworks":"C","phase":4,"subphase":"SP-4.2","milestone":"M-4.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-4.2.2","title":"Implement drift detector and verification intelligence","frameworks":"C","phase":4,"subphase":"SP-4.2","milestone":"M-4.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-5.1.1","title":"Implement policy engine and autonomy levels","frameworks":"C,D","phase":5,"subphase":"SP-5.1","milestone":"M-5.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-5.1.2","title":"Implement change plans and preview-only patches","frameworks":"C,D","phase":5,"subphase":"SP-5.1","milestone":"M-5.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-5.1.3","title":"Implement fingerprint-bound human approval queue","frameworks":"C,D","phase":5,"subphase":"SP-5.1","milestone":"M-5.1","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-5.2.1","title":"Implement agent and tool registry","frameworks":"C,D","phase":5,"subphase":"SP-5.2","milestone":"M-5.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-5.2.2","title":"Implement goal/task orchestration and guarded resolution","frameworks":"C,D","phase":5,"subphase":"SP-5.2","milestone":"M-5.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-5.2.3","title":"Implement circuit breakers and emergency modes","frameworks":"C,D","phase":5,"subphase":"SP-5.2","milestone":"M-5.2","status":"Not Started","classification":"Required","visibility":"Private","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-6.1.1","title":"Implement audited RPC bridge and accessible shell","frameworks":"C,E,F","phase":6,"subphase":"SP-6.1","milestone":"M-6.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-6.1.2","title":"Implement Owner/Admin workspace, Activity Feed, and status","frameworks":"C,E,F","phase":6,"subphase":"SP-6.1","milestone":"M-6.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-6.1.3","title":"Implement System & Settings, Developer Mode, and Emergency Stop","frameworks":"C,E,F","phase":6,"subphase":"SP-6.1","milestone":"M-6.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-6.2.1","title":"Implement Business Customization UI and seven previews","frameworks":"C,E,F","phase":6,"subphase":"SP-6.2","milestone":"M-6.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-6.2.2","title":"Implement unified AI Operations workspace","frameworks":"C,E,F","phase":6,"subphase":"SP-6.2","milestone":"M-6.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-7.1.1","title":"Implement draft-only Instant Estimate intake and Leads","frameworks":"G","phase":7,"subphase":"SP-7.1","milestone":"M-7.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-7.1.2","title":"Implement Customers, Properties, Locations, and Measurements","frameworks":"G","phase":7,"subphase":"SP-7.1","milestone":"M-7.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-7.1.3","title":"Implement Service Catalog","frameworks":"G","phase":7,"subphase":"SP-7.1","milestone":"M-7.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-7.2.1","title":"Implement Pricing Rules and Estimate Builder","frameworks":"G","phase":7,"subphase":"SP-7.2","milestone":"M-7.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-7.2.2","title":"Implement snapshot-bound Estimate Approvals","frameworks":"G","phase":7,"subphase":"SP-7.2","milestone":"M-7.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-8.1.1","title":"Implement Employees and Crews","frameworks":"G","phase":8,"subphase":"SP-8.1","milestone":"M-8.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-8.1.2","title":"Implement Recurring Plans, Jobs, and Work Orders","frameworks":"G","phase":8,"subphase":"SP-8.1","milestone":"M-8.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-8.1.3","title":"Implement Scheduling, Cancellations, and Rescheduling","frameworks":"G","phase":8,"subphase":"SP-8.1","milestone":"M-8.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-8.2.1","title":"Implement snapshot-bound atomic Invoices","frameworks":"G","phase":8,"subphase":"SP-8.2","milestone":"M-8.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-8.2.2","title":"Implement Payments, Receipts, and balance reconciliation","frameworks":"G","phase":8,"subphase":"SP-8.2","milestone":"M-8.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-9.1.1","title":"Implement Routing, Dispatch, and Availability","frameworks":"F,G","phase":9,"subphase":"SP-9.1","milestone":"M-9.1","status":"Not Started","classification":"Recommended","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-9.1.2","title":"Implement scoped Employee Workspace","frameworks":"F,G","phase":9,"subphase":"SP-9.1","milestone":"M-9.1","status":"Not Started","classification":"Recommended","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-9.1.3","title":"Implement Timeclock, Time Records, and Payroll Export Prep","frameworks":"F,G","phase":9,"subphase":"SP-9.1","milestone":"M-9.1","status":"Not Started","classification":"Recommended","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-9.2.1","title":"Implement Equipment, Maintenance, Materials, and Chemical Usage","frameworks":"F,G","phase":9,"subphase":"SP-9.2","milestone":"M-9.2","status":"Not Started","classification":"Recommended","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-9.2.2","title":"Implement Photos, Documents, Quality, Complaints, and Callbacks","frameworks":"F,G","phase":9,"subphase":"SP-9.2","milestone":"M-9.2","status":"Not Started","classification":"Recommended","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-9.2.3","title":"Implement Communications and Analytics","frameworks":"F,G","phase":9,"subphase":"SP-9.2","milestone":"M-9.2","status":"Not Started","classification":"Recommended","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-10.1.1","title":"Implement weather rules and advisory recommendations","frameworks":"F,G","phase":10,"subphase":"SP-10.1","milestone":"M-10.1","status":"Not Started","classification":"Recommended","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-10.1.2","title":"Implement approval-gated weather rescheduling","frameworks":"F,G","phase":10,"subphase":"SP-10.1","milestone":"M-10.1","status":"Not Started","classification":"Recommended","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-10.2.1","title":"Implement isolated Customer Workspace shell","frameworks":"F,G","phase":10,"subphase":"SP-10.2","milestone":"M-10.2","status":"Not Started","classification":"Recommended","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-10.2.2","title":"Expose estimates, plans, invoices, requests, and preferences","frameworks":"F,G","phase":10,"subphase":"SP-10.2","milestone":"M-10.2","status":"Not Started","classification":"Recommended","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-11.1.1","title":"Implement reproducible Package Builder and Verifier","frameworks":"B,H","phase":11,"subphase":"SP-11.1","milestone":"M-11.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-11.1.2","title":"Implement install/configuration wizards and post-install verification","frameworks":"B,H","phase":11,"subphase":"SP-11.1","milestone":"M-11.1","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-11.2.1","title":"Execute non-AI, performance, accessibility, and recovery drills","frameworks":"B,H","phase":11,"subphase":"SP-11.2","milestone":"M-11.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-11.2.2","title":"Complete documentation suite","frameworks":"B,H","phase":11,"subphase":"SP-11.2","milestone":"M-11.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"},{"id":"T-11.2.3","title":"Verify 22-item Definition of Done and approve release","frameworks":"B,H","phase":11,"subphase":"SP-11.2","milestone":"M-11.2","status":"Not Started","classification":"Required","visibility":"Public","autonomy":"0-2","approval":"Required","snapshot":"Phase 2+ pre-mutation","verification":"Unit + phase gate"}],"gates":["Foundation Gate","Recovery Gate","Governance & Verification Gate","AI-Context Gate","Autonomy & Approval Gate","UI Shell Gate","Wave 1 Domain Gate","Wave 2 & Billing Gate","Workforce Gate","Weather Gate","Customer Workspace Gate","Package Gate","Final Production Gate"],"principles":["Manual operation without AI","Human authority over protected actions","No silent mutation","No required Apps Script API or Google Cloud project","No dependency on filename order","Immutable historical documents","Provider-neutral AI","Verification before completion claims"]};
+const key='smlc-roadmap-checks-v1'; let checks=JSON.parse(localStorage.getItem(key)||'{}');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pct(){let n=DATA.tasks.filter(t=>checks[t.id]).length;return Math.round(n/DATA.tasks.length*100)||0}
+function metrics(){const done=DATA.tasks.filter(t=>checks[t.id]).length;document.querySelector('#metrics').innerHTML=[['Overall progress',pct()+'%',done+' of '+DATA.tasks.length+' tasks locally checked'],['Current phase','Phase '+DATA.project.currentPhase,'Identity and roadmap lock'],['Next phase','Phase '+DATA.project.nextPhase,'Foundation core and composition root'],['Verification','Not Started','No implementation evidence yet'],['Autonomy','Level 0','Observe only'],['Recovery','Not Started','Begins in Phase 2']].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div><div>${x[2]}</div></div>`).join('')}
+function frameworkCards(){document.querySelector('#frameworks').innerHTML=DATA.frameworks.map(f=>`<div class="card fw"><div class="label">${f.id}</div><h3>${esc(f.name)}</h3><p>${esc(f.purpose)}</p><div class="chips">${f.phases.map(p=>`<span class="chip">Phase ${p}</span>`).join('')}</div><div class="progress" style="margin-top:12px"><i style="width:${f.completion}%"></i></div></div>`).join('')}
+function gates(){document.querySelector('#gates').innerHTML=DATA.gates.map(g=>`<span class="gate">🔒 ${esc(g)}</span>`).join('')}
+function render(){const q=document.querySelector('#search').value.toLowerCase(),st=document.querySelector('#status').value,cl=document.querySelector('#classify').value,vi=document.querySelector('#visibility').value;let shown=0;document.querySelector('#roadmap').innerHTML=DATA.phases.map(p=>{const sps=DATA.subphases.filter(s=>s.phase===p.id).map(sp=>{let ts=DATA.tasks.filter(t=>t.subphase===sp.id).filter(t=>(!q||JSON.stringify(t).toLowerCase().includes(q))&&(!st||t.status===st)&&(!cl||t.classification===cl)&&(!vi||t.visibility===vi));shown+=ts.length;if(!ts.length)return'';return `<div class="subphase"><h4>${esc(sp.id)} · ${esc(sp.title)}</h4><div class="task-meta">Milestone ${esc(sp.milestone)}</div>${ts.map(t=>`<div class="task"><input type="checkbox" ${checks[t.id]?'checked':''} onchange="toggle('${t.id}',this.checked)"><div><div class="task-title">${esc(t.id)} · ${esc(t.title)}</div><div class="task-meta">${esc(t.subphase)} · ${esc(t.milestone)} · Autonomy ${esc(t.autonomy)} · ${esc(t.verification)}</div></div><div class="task-badges"><span class="badge ${t.status==='In Progress'?'progressing':''}">${esc(t.status)}</span> <span class="badge ${t.classification.toLowerCase()}">${esc(t.classification)}</span> <span class="badge ${t.visibility.toLowerCase()}">${esc(t.visibility)}</span></div></div>`).join('')}</div>`}).join('');if(!sps)return'';return `<details ${p.id===0?'open':''}><summary><span>Phase ${p.id}: ${esc(p.title)}</span><span class="badge ${p.status==='In Progress'?'progressing':''}">${esc(p.status)}</span></summary><div class="phase-body"><p>${esc(p.purpose)}</p><div class="chips"><span class="chip">Frameworks ${esc(p.frameworks)}</span><span class="chip">${esc(p.classification)}</span></div>${sps}</div></details>`}).join('');document.querySelector('#resultCount').textContent=shown+' tasks shown';metrics()}
+function toggle(id,v){checks[id]=v;localStorage.setItem(key,JSON.stringify(checks));metrics()}
+function resetChecks(){if(confirm('Clear all locally saved checklist marks?')){checks={};localStorage.removeItem(key);render()}}
+function expandAll(v){document.querySelectorAll('details').forEach(d=>d.open=v)}
+function exportData(){const out={...DATA,localChecklist:checks,exportedAt:new Date().toISOString()};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='show-me-lawn-care-roadmap.json';a.click();URL.revokeObjectURL(a.href)}
+let syncTimer=null;
+function syncStatus(message,type){const el=document.getElementById('syncStatus');el.textContent=message;el.className='sync-status '+(type||'')}
+function validateRoadmapData(next){if(!next||typeof next!=='object'||!next.project||!Array.isArray(next.frameworks)||!Array.isArray(next.phases)||!Array.isArray(next.subphases)||!Array.isArray(next.tasks))throw new Error('The JSON does not contain a valid roadmap data structure.');return next}
+function applySyncedData(next,source){DATA=validateRoadmapData(next);frameworkCards();gates();render();syncStatus('Synced '+new Date().toLocaleString()+' · '+source,'ok')}
+async function syncNow(userInitiated){const url=document.getElementById('syncUrl').value.trim();if(!url){if(userInitiated)syncStatus('Enter a JSON sync URL or load a local JSON file.','error');return}syncStatus('Syncing…','');try{const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);applySyncedData(await res.json(),url);localStorage.setItem('smlc-roadmap-sync-url',url)}catch(err){syncStatus('Sync failed: '+err.message,'error')}}
+function configureTimer(){if(syncTimer)clearInterval(syncTimer);const seconds=Number(document.getElementById('syncInterval').value||0);localStorage.setItem('smlc-roadmap-sync-interval',String(seconds));if(seconds>0){syncTimer=setInterval(()=>syncNow(false),seconds*1000);syncNow(false)}}
+function chooseLocalJson(){document.getElementById('localJsonPicker').click()}
+document.getElementById('localJsonPicker').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{applySyncedData(JSON.parse(await file.text()),file.name+' (local import)')}catch(err){syncStatus('Local JSON failed: '+err.message,'error')}finally{e.target.value=''}});
+document.getElementById('syncUrl').value=localStorage.getItem('smlc-roadmap-sync-url')||'';
+document.getElementById('syncInterval').value=localStorage.getItem('smlc-roadmap-sync-interval')||'0';
+document.getElementById('syncInterval').addEventListener('change',configureTimer);
+document.getElementById('syncUrl').addEventListener('change',()=>localStorage.setItem('smlc-roadmap-sync-url',document.getElementById('syncUrl').value.trim()));
+['search','status','classify','visibility'].forEach(id=>document.getElementById(id).addEventListener(id==='search'?'input':'change',render));metrics();frameworkCards();gates();render();configureTimer();
+</script></body></html>
+{
+  "project": {
+    "name": "Show-Me Lawn Care",
+    "status": "Planning & Identity Lock",
+    "completion": 0,
+    "maturity": "Level 0 - Pre-Implementation",
+    "currentPhase": 0,
+    "nextPhase": 1
+  },
+  "frameworks": [
+    {
+      "id": "FW-A",
+      "name": "Platform Foundation",
+      "purpose": "Core runtime, security, configuration, adapters, bootstrap, and health checks",
+      "phases": [
+        0,
+        1
+      ],
+      "status": "Not Started",
+      "completion": 0
+    },
+    {
+      "id": "FW-B",
+      "name": "Recovery, Verification, and Governance",
+      "purpose": "Snapshots, rollback, verification, audits, and package verification",
+      "phases": [
+        0,
+        2,
+        3,
+        11
+      ],
+      "status": "Not Started",
+      "completion": 0
+    },
+    {
+      "id": "FW-C",
+      "name": "AI Context and Development Infrastructure",
+      "purpose": "Provider-neutral AI, hydration, intelligence, drift, and AI Operations",
+      "phases": [
+        4,
+        5,
+        6
+      ],
+      "status": "Not Started",
+      "completion": 0
+    },
+    {
+      "id": "FW-D",
+      "name": "Controlled Autonomy and Human Governance",
+      "purpose": "Autonomy policy, approvals, orchestration, agents, and circuit breakers",
+      "phases": [
+        5
+      ],
+      "status": "Not Started",
+      "completion": 0
+    },
+    {
+      "id": "FW-E",
+      "name": "Business Customization Suite",
+      "purpose": "Business identity, dashboard, branding, terminology, documents, and immutable snapshots",
+      "phases": [
+        1,
+        3,
+        6
+      ],
+      "status": "Not Started",
+      "completion": 0
+    },
+    {
+      "id": "FW-F",
+      "name": "Application Shell and Workspaces",
+      "purpose": "Accessible shell and owner, employee, customer, settings, and AI workspaces",
+      "phases": [
+        6,
+        9,
+        10
+      ],
+      "status": "Not Started",
+      "completion": 0
+    },
+    {
+      "id": "FW-G",
+      "name": "Lawn-Care Domain Operations",
+      "purpose": "CRM, estimating, operations, billing, workforce, weather, and customer services",
+      "phases": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "status": "Not Started",
+      "completion": 0
+    },
+    {
+      "id": "FW-H",
+      "name": "Packaging, Documentation, and Deployment",
+      "purpose": "Manifests, install packages, verification, guides, and independent operation",
+      "phases": [
+        0,
+        3,
+        11
+      ],
+      "status": "Not Started",
+      "completion": 0
+    }
+  ],
+  "phases": [
+    {
+      "id": 0,
+      "title": "Foundation Baseline and Identity Lock",
+      "frameworks": "A,B,H",
+      "status": "In Progress",
+      "classification": "Required",
+      "purpose": "Confirm identity, baseline, roadmap approval, and verification evidence rules."
+    },
+    {
+      "id": 1,
+      "title": "Foundation Core and Composition Root",
+      "frameworks": "A,E",
+      "status": "Not Started",
+      "classification": "Required",
+      "purpose": "Build core utilities, configuration, adapters, bootstrap, health checks, and customization schemas."
+    },
+    {
+      "id": 2,
+      "title": "Recovery and Snapshot Infrastructure",
+      "frameworks": "B",
+      "status": "Not Started",
+      "classification": "Required",
+      "purpose": "Implement snapshots, integrity hashing, locked rollback, recovery modes, and retention."
+    },
+    {
+      "id": 3,
+      "title": "Governance, Verification, Customization Services, and Packaging Contracts",
+      "frameworks": "B,E,H",
+      "status": "Not Started",
+      "classification": "Required",
+      "purpose": "Add verification registry, audits, customization services, terminology, numbering, and package contracts."
+    },
+    {
+      "id": 4,
+      "title": "Provider-Neutral AI Context and Architecture Intelligence",
+      "frameworks": "C",
+      "status": "Not Started",
+      "classification": "Required",
+      "purpose": "Build AI provider contracts, context hydration, architecture indexes, drift detection, and zero-API exports."
+    },
+    {
+      "id": 5,
+      "title": "Controlled Autonomy, Planning, and Human Oversight",
+      "frameworks": "C,D",
+      "status": "Not Started",
+      "classification": "Required",
+      "purpose": "Implement policy, approvals, orchestration, agents, guarded resolution, and circuit breakers."
+    },
+    {
+      "id": 6,
+      "title": "Application Shell, System Settings, and AI Operations",
+      "frameworks": "C,E,F",
+      "status": "Not Started",
+      "classification": "Required",
+      "purpose": "Build the accessible shell, owner workspace, settings, customization UI, and AI Operations."
+    },
+    {
+      "id": 7,
+      "title": "Wave 1: CRM and Estimating",
+      "frameworks": "G",
+      "status": "Not Started",
+      "classification": "Required",
+      "purpose": "Implement draft intake, CRM, properties, catalog, pricing, estimates, and approvals."
+    },
+    {
+      "id": 8,
+      "title": "Wave 2: Core Operations and Billing",
+      "frameworks": "G",
+      "status": "Not Started",
+      "classification": "Required",
+      "purpose": "Implement service plans, jobs, scheduling, crews, employees, invoices, payments, and receipts."
+    },
+    {
+      "id": 9,
+      "title": "Wave 3: Field Operations and Workforce",
+      "frameworks": "F,G",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "purpose": "Implement routing, employee workspace, timekeeping, equipment, chemicals, quality, communications, and analytics."
+    },
+    {
+      "id": 10,
+      "title": "Wave 4: Weather Intelligence and Customer Workspace",
+      "frameworks": "F,G",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "purpose": "Implement advisory weather intelligence and a strictly isolated customer workspace."
+    },
+    {
+      "id": 11,
+      "title": "Installation Package, Independent Operation, and Production Hardening",
+      "frameworks": "B,H",
+      "status": "Not Started",
+      "classification": "Required",
+      "purpose": "Prove reproducible packaging, clean installation, independent operation, hardening, and complete documentation."
+    }
+  ],
+  "subphases": [
+    {
+      "id": "SP-0.1",
+      "phase": 0,
+      "title": "Identity & Baseline Lock",
+      "milestone": "M-0.1"
+    },
+    {
+      "id": "SP-1.1",
+      "phase": 1,
+      "title": "Core Runtime & Security Primitives",
+      "milestone": "M-1.1"
+    },
+    {
+      "id": "SP-1.2",
+      "phase": 1,
+      "title": "Config, Customization Contracts & Data Adapters",
+      "milestone": "M-1.2"
+    },
+    {
+      "id": "SP-1.3",
+      "phase": 1,
+      "title": "Composition Root, Health Check & Baseline Suite",
+      "milestone": "M-1.3"
+    },
+    {
+      "id": "SP-2.1",
+      "phase": 2,
+      "title": "Snapshot Engine & Integrity Verification",
+      "milestone": "M-2.1"
+    },
+    {
+      "id": "SP-2.2",
+      "phase": 2,
+      "title": "Locked Rollback & Recovery Modes",
+      "milestone": "M-2.2"
+    },
+    {
+      "id": "SP-3.1",
+      "phase": 3,
+      "title": "Verification Registry & Governance Audits",
+      "milestone": "M-3.1"
+    },
+    {
+      "id": "SP-3.2",
+      "phase": 3,
+      "title": "Customization, Terminology & Atomic Numbering",
+      "milestone": "M-3.2"
+    },
+    {
+      "id": "SP-4.1",
+      "phase": 4,
+      "title": "Provider-Neutral AI Contract & Hydration",
+      "milestone": "M-4.1"
+    },
+    {
+      "id": "SP-4.2",
+      "phase": 4,
+      "title": "Architecture Intelligence & Drift Detection",
+      "milestone": "M-4.2"
+    },
+    {
+      "id": "SP-5.1",
+      "phase": 5,
+      "title": "Autonomy Policy, Approval Queue & Change Plans",
+      "milestone": "M-5.1"
+    },
+    {
+      "id": "SP-5.2",
+      "phase": 5,
+      "title": "Orchestration, Agent Registry & Circuit Breakers",
+      "milestone": "M-5.2"
+    },
+    {
+      "id": "SP-6.1",
+      "phase": 6,
+      "title": "Application Shell, Owner Workspace & System Settings",
+      "milestone": "M-6.1"
+    },
+    {
+      "id": "SP-6.2",
+      "phase": 6,
+      "title": "Business Customization UI, Previews & AI Ops Workspace",
+      "milestone": "M-6.2"
+    },
+    {
+      "id": "SP-7.1",
+      "phase": 7,
+      "title": "CRM Intake, Customers, Properties & Catalog",
+      "milestone": "M-7.1"
+    },
+    {
+      "id": "SP-7.2",
+      "phase": 7,
+      "title": "Pricing Rules, Estimates & Approvals",
+      "milestone": "M-7.2"
+    },
+    {
+      "id": "SP-8.1",
+      "phase": 8,
+      "title": "Recurring Plans, Jobs, Scheduling & Crews",
+      "milestone": "M-8.1"
+    },
+    {
+      "id": "SP-8.2",
+      "phase": 8,
+      "title": "Invoicing, Payments & Receipts",
+      "milestone": "M-8.2"
+    },
+    {
+      "id": "SP-9.1",
+      "phase": 9,
+      "title": "Routing, Employee Workspace, Timeclock & Payroll Prep",
+      "milestone": "M-9.1"
+    },
+    {
+      "id": "SP-9.2",
+      "phase": 9,
+      "title": "Equipment, Chemicals, Quality, Comms & Analytics",
+      "milestone": "M-9.2"
+    },
+    {
+      "id": "SP-10.1",
+      "phase": 10,
+      "title": "Weather Intelligence Recommendations",
+      "milestone": "M-10.1"
+    },
+    {
+      "id": "SP-10.2",
+      "phase": 10,
+      "title": "Customer Workspace",
+      "milestone": "M-10.2"
+    },
+    {
+      "id": "SP-11.1",
+      "phase": 11,
+      "title": "Packaging, Wizards & Post-Install Verification",
+      "milestone": "M-11.1"
+    },
+    {
+      "id": "SP-11.2",
+      "phase": 11,
+      "title": "Hardening, Documentation & Final DoD",
+      "milestone": "M-11.2"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T-0.1.1",
+      "title": "Confirm Show-Me Lawn Care identity and retire legacy naming",
+      "frameworks": "A,B,H",
+      "phase": 0,
+      "subphase": "SP-0.1",
+      "milestone": "M-0.1",
+      "status": "In Progress",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-0.1.2",
+      "title": "Record baseline project and manifest state",
+      "frameworks": "A,B,H",
+      "phase": 0,
+      "subphase": "SP-0.1",
+      "milestone": "M-0.1",
+      "status": "In Progress",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-0.1.3",
+      "title": "Approve canonical roadmap and unresolved decisions",
+      "frameworks": "A,B,H",
+      "phase": 0,
+      "subphase": "SP-0.1",
+      "milestone": "M-0.1",
+      "status": "Planned",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.1.1",
+      "title": "Implement root namespace and result envelopes",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.1",
+      "milestone": "M-1.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.1.2",
+      "title": "Implement validation, encoding, formula protection, and redaction",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.1",
+      "milestone": "M-1.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.1.3",
+      "title": "Implement correlation logging, locking, and hashing",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.1",
+      "milestone": "M-1.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.1.4",
+      "title": "Implement cache and retry controls",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.1",
+      "milestone": "M-1.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.2.1",
+      "title": "Implement identity, flags, limits, and protected targets",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.2",
+      "milestone": "M-1.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.2.2",
+      "title": "Define Business Customization schemas and safe defaults",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.2",
+      "milestone": "M-1.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.2.3",
+      "title": "Implement data contracts and lock-safe adapters",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.2",
+      "milestone": "M-1.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.2.4",
+      "title": "Rename host and remove default stub",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.2",
+      "milestone": "M-1.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.3.1",
+      "title": "Implement explicit initialization registry and bootstrap",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.3",
+      "milestone": "M-1.3",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.3.2",
+      "title": "Implement runHealthCheck entry point",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.3",
+      "milestone": "M-1.3",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-1.3.3",
+      "title": "Implement and execute baseline verification",
+      "frameworks": "A,E",
+      "phase": 1,
+      "subphase": "SP-1.3",
+      "milestone": "M-1.3",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-2.1.1",
+      "title": "Implement snapshot schema, persistence, and retention",
+      "frameworks": "B",
+      "phase": 2,
+      "subphase": "SP-2.1",
+      "milestone": "M-2.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-2.1.2",
+      "title": "Implement integrity hashing and tamper rejection",
+      "frameworks": "B",
+      "phase": 2,
+      "subphase": "SP-2.1",
+      "milestone": "M-2.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-2.2.1",
+      "title": "Implement lock-protected mutation and rollback",
+      "frameworks": "B",
+      "phase": 2,
+      "subphase": "SP-2.2",
+      "milestone": "M-2.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-2.2.2",
+      "title": "Implement Recovery Mode and pass round-trip tests",
+      "frameworks": "B",
+      "phase": 2,
+      "subphase": "SP-2.2",
+      "milestone": "M-2.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-3.1.1",
+      "title": "Implement verification registry and stale invalidation",
+      "frameworks": "B,E,H",
+      "phase": 3,
+      "subphase": "SP-3.1",
+      "milestone": "M-3.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-3.1.2",
+      "title": "Implement ownership, dependency, duplicate, and protected-target audits",
+      "frameworks": "B,E,H",
+      "phase": 3,
+      "subphase": "SP-3.1",
+      "milestone": "M-3.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-3.1.3",
+      "title": "Define package contracts and manifest schema",
+      "frameworks": "B,E,H",
+      "phase": 3,
+      "subphase": "SP-3.1",
+      "milestone": "M-3.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-3.2.1",
+      "title": "Implement Customization service and WCAG enforcement",
+      "frameworks": "B,E,H",
+      "phase": 3,
+      "subphase": "SP-3.2",
+      "milestone": "M-3.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-3.2.2",
+      "title": "Implement Terminology service and hardcoded-label detection",
+      "frameworks": "B,E,H",
+      "phase": 3,
+      "subphase": "SP-3.2",
+      "milestone": "M-3.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-3.2.3",
+      "title": "Implement immutable document snapshots and atomic numbering",
+      "frameworks": "B,E,H",
+      "phase": 3,
+      "subphase": "SP-3.2",
+      "milestone": "M-3.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-4.1.1",
+      "title": "Implement provider-neutral AIProvider and manual fallback",
+      "frameworks": "C",
+      "phase": 4,
+      "subphase": "SP-4.1",
+      "milestone": "M-4.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-4.1.2",
+      "title": "Implement AI registry and file manifests",
+      "frameworks": "C",
+      "phase": 4,
+      "subphase": "SP-4.1",
+      "milestone": "M-4.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-4.1.3",
+      "title": "Implement context builder, hydration, and Zero-API export",
+      "frameworks": "C",
+      "phase": 4,
+      "subphase": "SP-4.1",
+      "milestone": "M-4.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-4.2.1",
+      "title": "Implement file, symbol, RPC, schema, and dependency indexes",
+      "frameworks": "C",
+      "phase": 4,
+      "subphase": "SP-4.2",
+      "milestone": "M-4.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-4.2.2",
+      "title": "Implement drift detector and verification intelligence",
+      "frameworks": "C",
+      "phase": 4,
+      "subphase": "SP-4.2",
+      "milestone": "M-4.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-5.1.1",
+      "title": "Implement policy engine and autonomy levels",
+      "frameworks": "C,D",
+      "phase": 5,
+      "subphase": "SP-5.1",
+      "milestone": "M-5.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-5.1.2",
+      "title": "Implement change plans and preview-only patches",
+      "frameworks": "C,D",
+      "phase": 5,
+      "subphase": "SP-5.1",
+      "milestone": "M-5.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-5.1.3",
+      "title": "Implement fingerprint-bound human approval queue",
+      "frameworks": "C,D",
+      "phase": 5,
+      "subphase": "SP-5.1",
+      "milestone": "M-5.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-5.2.1",
+      "title": "Implement agent and tool registry",
+      "frameworks": "C,D",
+      "phase": 5,
+      "subphase": "SP-5.2",
+      "milestone": "M-5.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-5.2.2",
+      "title": "Implement goal/task orchestration and guarded resolution",
+      "frameworks": "C,D",
+      "phase": 5,
+      "subphase": "SP-5.2",
+      "milestone": "M-5.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-5.2.3",
+      "title": "Implement circuit breakers and emergency modes",
+      "frameworks": "C,D",
+      "phase": 5,
+      "subphase": "SP-5.2",
+      "milestone": "M-5.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Private",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-6.1.1",
+      "title": "Implement audited RPC bridge and accessible shell",
+      "frameworks": "C,E,F",
+      "phase": 6,
+      "subphase": "SP-6.1",
+      "milestone": "M-6.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-6.1.2",
+      "title": "Implement Owner/Admin workspace, Activity Feed, and status",
+      "frameworks": "C,E,F",
+      "phase": 6,
+      "subphase": "SP-6.1",
+      "milestone": "M-6.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-6.1.3",
+      "title": "Implement System & Settings, Developer Mode, and Emergency Stop",
+      "frameworks": "C,E,F",
+      "phase": 6,
+      "subphase": "SP-6.1",
+      "milestone": "M-6.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-6.2.1",
+      "title": "Implement Business Customization UI and seven previews",
+      "frameworks": "C,E,F",
+      "phase": 6,
+      "subphase": "SP-6.2",
+      "milestone": "M-6.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-6.2.2",
+      "title": "Implement unified AI Operations workspace",
+      "frameworks": "C,E,F",
+      "phase": 6,
+      "subphase": "SP-6.2",
+      "milestone": "M-6.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-7.1.1",
+      "title": "Implement draft-only Instant Estimate intake and Leads",
+      "frameworks": "G",
+      "phase": 7,
+      "subphase": "SP-7.1",
+      "milestone": "M-7.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-7.1.2",
+      "title": "Implement Customers, Properties, Locations, and Measurements",
+      "frameworks": "G",
+      "phase": 7,
+      "subphase": "SP-7.1",
+      "milestone": "M-7.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-7.1.3",
+      "title": "Implement Service Catalog",
+      "frameworks": "G",
+      "phase": 7,
+      "subphase": "SP-7.1",
+      "milestone": "M-7.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-7.2.1",
+      "title": "Implement Pricing Rules and Estimate Builder",
+      "frameworks": "G",
+      "phase": 7,
+      "subphase": "SP-7.2",
+      "milestone": "M-7.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-7.2.2",
+      "title": "Implement snapshot-bound Estimate Approvals",
+      "frameworks": "G",
+      "phase": 7,
+      "subphase": "SP-7.2",
+      "milestone": "M-7.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-8.1.1",
+      "title": "Implement Employees and Crews",
+      "frameworks": "G",
+      "phase": 8,
+      "subphase": "SP-8.1",
+      "milestone": "M-8.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-8.1.2",
+      "title": "Implement Recurring Plans, Jobs, and Work Orders",
+      "frameworks": "G",
+      "phase": 8,
+      "subphase": "SP-8.1",
+      "milestone": "M-8.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-8.1.3",
+      "title": "Implement Scheduling, Cancellations, and Rescheduling",
+      "frameworks": "G",
+      "phase": 8,
+      "subphase": "SP-8.1",
+      "milestone": "M-8.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-8.2.1",
+      "title": "Implement snapshot-bound atomic Invoices",
+      "frameworks": "G",
+      "phase": 8,
+      "subphase": "SP-8.2",
+      "milestone": "M-8.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-8.2.2",
+      "title": "Implement Payments, Receipts, and balance reconciliation",
+      "frameworks": "G",
+      "phase": 8,
+      "subphase": "SP-8.2",
+      "milestone": "M-8.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-9.1.1",
+      "title": "Implement Routing, Dispatch, and Availability",
+      "frameworks": "F,G",
+      "phase": 9,
+      "subphase": "SP-9.1",
+      "milestone": "M-9.1",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-9.1.2",
+      "title": "Implement scoped Employee Workspace",
+      "frameworks": "F,G",
+      "phase": 9,
+      "subphase": "SP-9.1",
+      "milestone": "M-9.1",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-9.1.3",
+      "title": "Implement Timeclock, Time Records, and Payroll Export Prep",
+      "frameworks": "F,G",
+      "phase": 9,
+      "subphase": "SP-9.1",
+      "milestone": "M-9.1",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-9.2.1",
+      "title": "Implement Equipment, Maintenance, Materials, and Chemical Usage",
+      "frameworks": "F,G",
+      "phase": 9,
+      "subphase": "SP-9.2",
+      "milestone": "M-9.2",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-9.2.2",
+      "title": "Implement Photos, Documents, Quality, Complaints, and Callbacks",
+      "frameworks": "F,G",
+      "phase": 9,
+      "subphase": "SP-9.2",
+      "milestone": "M-9.2",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-9.2.3",
+      "title": "Implement Communications and Analytics",
+      "frameworks": "F,G",
+      "phase": 9,
+      "subphase": "SP-9.2",
+      "milestone": "M-9.2",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-10.1.1",
+      "title": "Implement weather rules and advisory recommendations",
+      "frameworks": "F,G",
+      "phase": 10,
+      "subphase": "SP-10.1",
+      "milestone": "M-10.1",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-10.1.2",
+      "title": "Implement approval-gated weather rescheduling",
+      "frameworks": "F,G",
+      "phase": 10,
+      "subphase": "SP-10.1",
+      "milestone": "M-10.1",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-10.2.1",
+      "title": "Implement isolated Customer Workspace shell",
+      "frameworks": "F,G",
+      "phase": 10,
+      "subphase": "SP-10.2",
+      "milestone": "M-10.2",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-10.2.2",
+      "title": "Expose estimates, plans, invoices, requests, and preferences",
+      "frameworks": "F,G",
+      "phase": 10,
+      "subphase": "SP-10.2",
+      "milestone": "M-10.2",
+      "status": "Not Started",
+      "classification": "Recommended",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-11.1.1",
+      "title": "Implement reproducible Package Builder and Verifier",
+      "frameworks": "B,H",
+      "phase": 11,
+      "subphase": "SP-11.1",
+      "milestone": "M-11.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-11.1.2",
+      "title": "Implement install/configuration wizards and post-install verification",
+      "frameworks": "B,H",
+      "phase": 11,
+      "subphase": "SP-11.1",
+      "milestone": "M-11.1",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-11.2.1",
+      "title": "Execute non-AI, performance, accessibility, and recovery drills",
+      "frameworks": "B,H",
+      "phase": 11,
+      "subphase": "SP-11.2",
+      "milestone": "M-11.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-11.2.2",
+      "title": "Complete documentation suite",
+      "frameworks": "B,H",
+      "phase": 11,
+      "subphase": "SP-11.2",
+      "milestone": "M-11.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    },
+    {
+      "id": "T-11.2.3",
+      "title": "Verify 22-item Definition of Done and approve release",
+      "frameworks": "B,H",
+      "phase": 11,
+      "subphase": "SP-11.2",
+      "milestone": "M-11.2",
+      "status": "Not Started",
+      "classification": "Required",
+      "visibility": "Public",
+      "autonomy": "0-2",
+      "approval": "Required",
+      "snapshot": "Phase 2+ pre-mutation",
+      "verification": "Unit + phase gate"
+    }
+  ],
+  "gates": [
+    "Foundation Gate",
+    "Recovery Gate",
+    "Governance & Verification Gate",
+    "AI-Context Gate",
+    "Autonomy & Approval Gate",
+    "UI Shell Gate",
+    "Wave 1 Domain Gate",
+    "Wave 2 & Billing Gate",
+    "Workforce Gate",
+    "Weather Gate",
+    "Customer Workspace Gate",
+    "Package Gate",
+    "Final Production Gate"
+  ],
+  "principles": [
+    "Manual operation without AI",
+    "Human authority over protected actions",
+    "No silent mutation",
+    "No required Apps Script API or Google Cloud project",
+    "No dependency on filename order",
+    "Immutable historical documents",
+    "Provider-neutral AI",
+    "Verification before completion claims"
+  ]
+}
